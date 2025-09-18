@@ -54,6 +54,9 @@ const VoiceAssistanceApp = () => {
       connectWebSocket(newSessionId);
       setupCamera();
       setupSpeechRecognition();
+      
+      // Provide voice guidance after initialization
+      provideVoiceGuidance();
     } catch (error) {
       console.error('Failed to initialize session:', error);
       speak('Failed to initialize voice assistance. Please refresh the page.');
