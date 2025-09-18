@@ -681,12 +681,21 @@ const VoiceAssistanceApp = () => {
                   playsInline
                   muted
                 />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="bg-black/50 text-white px-4 py-2 rounded-lg text-center">
-                    <p className="text-sm">Camera feed for object detection</p>
-                    <p className="text-xs opacity-75">Say "Start detection" to begin</p>
+                {!videoRef.current?.srcObject && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="bg-black/70 text-white px-6 py-4 rounded-lg text-center">
+                      <p className="text-lg font-medium">Voice Assistant Active</p>
+                      <p className="text-sm opacity-75 mt-2">Camera will activate when available</p>
+                      <p className="text-xs opacity-50 mt-2">Say "Start detection" to begin object recognition</p>
+                    </div>
                   </div>
-                </div>
+                )}
+                {isAnalyzing && (
+                  <div className="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                    Analyzing...
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
