@@ -465,14 +465,20 @@ const VoiceAssistanceApp = () => {
       clearInterval(detectionIntervalRef.current);
     }
     
-    // Start continuous object detection every 3 seconds
+    // Start continuous object detection every 4 seconds to avoid overwhelming
     detectionIntervalRef.current = setInterval(() => {
       if (detectionMode === 'object_detection') {
+        speak('Analyzing surroundings...', {volume: 0.5}); // Quieter feedback
         captureAndAnalyzeImage('object_detection');
       }
-    }, 3000);
+    }, 4000);
     
-    speak('Object detection started. I will announce objects I see.');
+    // Immediate first detection
+    setTimeout(() => {
+      captureAndAnalyzeImage('object_detection');
+    }, 1000);
+    
+    speak('Object detection started. I will continuously scan your surroundings and announce what I see. Say "stop detection" to pause.');
   };
 
   const stopObjectDetection = () => {
@@ -481,7 +487,7 @@ const VoiceAssistanceApp = () => {
       clearInterval(detectionIntervalRef.current);
       detectionIntervalRef.current = null;
     }
-    speak('Object detection stopped.');
+    speak('Object detection stopped. Say "start detection" to resume, or try other commands like "read text" or "where am I".');
   };
 
   const captureAndAnalyzeImage = async (analysisType, targetObject = null) => {
