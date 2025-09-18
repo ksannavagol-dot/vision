@@ -120,10 +120,15 @@ def prepare_for_mongo(data):
     return data
 
 def parse_from_mongo(item):
-    """Convert ISO strings back to datetime objects from MongoDB"""
+    """Convert MongoDB ObjectId and ISO strings for API responses"""
     if isinstance(item, dict):
+        # Convert ObjectId to string
+        if '_id' in item:
+            del item['_id']  # Remove _id field as it's not needed in API responses
+        
+        # Convert datetime strings back to datetime objects if needed
         for key, value in item.items():
-            if isinstance(value, str) and 'timestamp' in key.lower() or 'created_at' in key.lower() or 'last_activity' in key.lower():
+            if isinstance(value, str) and ('timestamp' in key.lower() or 'created_at' in key.lower() or 'last_activity' in key.lower()):
                 try:
                     item[key] = datetime.fromisoformat(value.replace('Z', '+00:00'))
                 except:
