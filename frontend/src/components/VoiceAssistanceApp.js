@@ -331,6 +331,77 @@ const VoiceAssistanceApp = () => {
   };
 
   const processVoiceCommand = async (command) => {
+    const lowerCommand = command.toLowerCase().trim();
+    
+    // Handle settings commands directly
+    if (lowerCommand.includes('settings') || lowerCommand.includes('preferences')) {
+      speak('Settings mode. Say speed up, slow down, louder, quieter, or change language to Hindi, Tamil, Telugu, Bengali, or English.');
+      return;
+    }
+    
+    if (lowerCommand.includes('speed up') || lowerCommand.includes('faster')) {
+      const newSpeed = Math.min(voiceSettings.speed + 0.2, 2);
+      updateVoiceSettings({...voiceSettings, speed: newSpeed});
+      speak(`Speech speed increased to ${newSpeed.toFixed(1)}`);
+      return;
+    }
+    
+    if (lowerCommand.includes('slow down') || lowerCommand.includes('slower')) {
+      const newSpeed = Math.max(voiceSettings.speed - 0.2, 0.5);
+      updateVoiceSettings({...voiceSettings, speed: newSpeed});
+      speak(`Speech speed decreased to ${newSpeed.toFixed(1)}`);
+      return;
+    }
+    
+    if (lowerCommand.includes('louder') || lowerCommand.includes('volume up')) {
+      const newVolume = Math.min(voiceSettings.volume + 0.2, 1);
+      updateVoiceSettings({...voiceSettings, volume: newVolume});
+      speak(`Volume increased to ${Math.round(newVolume * 100)} percent`);
+      return;
+    }
+    
+    if (lowerCommand.includes('quieter') || lowerCommand.includes('volume down')) {
+      const newVolume = Math.max(voiceSettings.volume - 0.2, 0.1);
+      updateVoiceSettings({...voiceSettings, volume: newVolume});
+      speak(`Volume decreased to ${Math.round(newVolume * 100)} percent`);
+      return;
+    }
+    
+    // Language switching
+    if (lowerCommand.includes('hindi')) {
+      updateVoiceSettings({...voiceSettings, language: 'hi-IN'});
+      speak('भाषा हिंदी में बदल दी गई है', {language: 'hi-IN'});
+      return;
+    }
+    
+    if (lowerCommand.includes('english')) {
+      updateVoiceSettings({...voiceSettings, language: 'en-US'});
+      speak('Language changed to English');
+      return;
+    }
+    
+    if (lowerCommand.includes('tamil')) {
+      updateVoiceSettings({...voiceSettings, language: 'ta-IN'});
+      speak('மொழி தமிழில் மாற்றப்பட்டது', {language: 'ta-IN'});
+      return;
+    }
+    
+    if (lowerCommand.includes('help') || lowerCommand.includes('commands') || lowerCommand.includes('what can you do')) {
+      const helpMessage = `Available voice commands: 
+      Start detection - to detect objects around you,
+      Stop detection - to pause detection,
+      Read text - to read text in front of camera,
+      Locate followed by object name - to find specific items,
+      Where am I - for location information,
+      Take me to followed by destination - for navigation,
+      Help or SOS - for emergency assistance,
+      Settings - to adjust voice preferences,
+      Exit - to close the application.
+      You can also say faster, slower, louder, quieter to adjust voice settings.`;
+      speak(helpMessage);
+      return;
+    }
+    
     try {
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         wsRef.current.send(JSON.stringify({
