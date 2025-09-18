@@ -163,7 +163,9 @@ const VoiceAssistanceApp = () => {
 
   const setupSpeechRecognition = () => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      speak('Speech recognition not supported in this browser.');
+      console.warn('Speech recognition not supported in this browser.');
+      // For demo purposes, create a mock recognition system
+      setupMockVoiceRecognition();
       return;
     }
 
@@ -174,32 +176,72 @@ const VoiceAssistanceApp = () => {
     recognitionRef.current.interimResults = true;
     recognitionRef.current.lang = voiceSettings.language;
 
+    recognitionRef.current.onstart = () => {
+      console.log('Voice recognition started');
+      speak('Voice recognition is now active. Say a command.');
+    };
+
     recognitionRef.current.onresult = (event) => {
       let finalTranscript = '';
+      let interimTranscript = '';
+      
       for (let i = event.resultIndex; i < event.results.length; i++) {
         if (event.results[i].isFinal) {
           finalTranscript += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
         }
+      }
+      
+      // Show interim results
+      if (interimTranscript) {
+        setCurrentCommand(`Listening: ${interimTranscript}`);
       }
       
       if (finalTranscript) {
         setCurrentCommand(finalTranscript);
+        console.log('Voice command received:', finalTranscript);
         processVoiceCommand(finalTranscript);
       }
     };
 
     recognitionRef.current.onerror = (event) => {
-      console.error('Speech recognition error:', event.error);
+      console.warn('Speech recognition error:', event.error);
       if (event.error === 'no-speech') {
-        // Restart recognition if no speech detected
-        setTimeout(startListening, 1000);
+        speak('No speech detected. Please speak louder or try again.');
+        // Restart recognition after a brief pause
+        setTimeout(() => {
+          if (isListening) startListening();
+        }, 2000);
+      } else if (event.error === 'network') {
+        speak('Network error. Please check your connection.');
+      } else {
+        speak('Voice recognition error. Please try again.');
       }
     };
 
     recognitionRef.current.onend = () => {
+      console.log('Voice recognition ended');
       if (isListening) {
         // Restart recognition if it should still be listening
-        setTimeout(startListening, 500);
+        setTimeout(() => {
+          if (isListening) {
+            startListening();
+          }
+        }, 500);
+      }
+    };
+  };
+
+  const setupMockVoiceRecognition = () => {
+    // For testing environments, create a mock recognition system
+    recognitionRef.current = {
+      start: () => {
+        console.log('Mock voice recognition started');
+        speak('Demo mode: Voice recognition simulated. Click buttons to test commands.');
+      },
+      stop: () => {
+        console.log('Mock voice recognition stopped');
       }
     };
   };
