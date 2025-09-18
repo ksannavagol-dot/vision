@@ -326,7 +326,14 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
     await manager.connect(websocket, session_id)
     try:
         while True:
-            data = await websocket.receive_text()
+            # Receive data with timeout handling
+            try:
+                data = await asyncio.wait_for(websocket.receive_text(), timeout=30.0)
+            except asyncio.TimeoutError:
+                # Send keepalive message
+                await websocket.send_text(json.dumps({"type": "keepalive", "timestamp": datetime.now(timezone.utc).isoformat()}))
+                continue
+                
             message_data = json.loads(data)
             
             # Handle different message types
@@ -353,6 +360,9 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
                 )
                 
     except WebSocketDisconnect:
+        manager.disconnect(websocket, session_id)
+    except Exception as e:
+        logging.error(f"WebSocket error: {str(e)}")
         manager.disconnect(websocket, session_id)
 
 # Include the router in the main app
