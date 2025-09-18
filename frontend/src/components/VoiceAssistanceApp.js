@@ -248,7 +248,7 @@ const VoiceAssistanceApp = () => {
 
   const speak = useCallback((text, options = {}) => {
     if ('speechSynthesis' in window) {
-      // Cancel any ongoing speech
+      // Cancel any ongoing speech first
       speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
@@ -256,19 +256,60 @@ const VoiceAssistanceApp = () => {
       utterance.volume = options.volume || voiceSettings.volume;
       utterance.lang = options.language || voiceSettings.language;
       
-      // Try to use a more natural voice
-      const voices = speechSynthesis.getVoices();
-      const preferredVoice = voices.find(voice => 
-        voice.lang.startsWith(voiceSettings.language.split('-')[0]) && 
-        (voice.name.includes('Google') || voice.name.includes('Microsoft'))
-      );
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
+      // Wait for voices to load if they haven't already
+      const loadVoices = () => {
+        const voices = speechSynthesis.getVoices();
+        if (voices.length > 0) {
+          // Try to use a more natural voice
+          const preferredVoice = voices.find(voice => 
+            voice.lang.startsWith(voiceSettings.language.split('-')[0]) && 
+            (voice.name.includes('Google') || voice.name.includes('Microsoft') || voice.name.includes('Enhanced'))
+          ) || voices.find(voice => voice.lang.startsWith(voiceSettings.language.split('-')[0]));
+          
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+        }
+        
+        utterance.onstart = () => {
+          console.log('TTS started:', text);
+        };
+        
+        utterance.onend = () => {
+          console.log('TTS finished:', text);
+        };
+        
+        utterance.onerror = (event) => {
+          console.error('TTS error:', event.error);
+        };
+        
+        speechSynthesis.speak(utterance);
+      };
+
+      if (speechSynthesis.getVoices().length === 0) {
+        speechSynthesis.addEventListener('voiceschanged', loadVoices, { once: true });
+      } else {
+        loadVoices();
       }
-      
-      speechSynthesis.speak(utterance);
+    } else {
+      console.warn('Speech synthesis not supported');
+      // Show visual feedback if speech synthesis is not available
+      alert(text);
     }
   }, [voiceSettings]);
+
+  // Enhanced voice guidance for first-time users
+  const provideVoiceGuidance = useCallback(() => {
+    const welcomeMessage = `Welcome to Voice Assistant for Visual Independence. 
+    You can control this app entirely with your voice. 
+    Say "Start Listening" to activate voice commands, or click the green button. 
+    Available commands include: Start detection, Read text, Locate objects, Where am I, Take me to destination, Help for emergency, and Exit. 
+    You can also adjust voice speed and volume by saying "Settings" or use the controls panel.`;
+    
+    setTimeout(() => {
+      speak(welcomeMessage);
+    }, 2000);
+  }, [speak]);
 
   const startListening = () => {
     if (recognitionRef.current && !isListening) {
