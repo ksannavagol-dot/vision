@@ -363,10 +363,12 @@ const VoiceAssistanceApp = () => {
         break;
       case 'read_text':
         setDetectionMode('text_reading');
+        speak('Switching to text reading mode. Point camera at text to read.');
         captureAndAnalyzeImage('text_reading');
         break;
       case 'locate':
         setDetectionMode('locating');
+        speak(`Looking for ${result.target_object}. Keep camera steady.`);
         captureAndAnalyzeImage('object_detection', result.target_object);
         break;
       case 'location':
@@ -382,7 +384,7 @@ const VoiceAssistanceApp = () => {
         exitApp();
         break;
       default:
-        speak('Command not recognized. Available commands include: start detection, stop detection, read text, locate object, where am I, take me to destination, help, or exit.');
+        speak('Command not recognized. Available commands are: Start detection, Stop detection, Read text, Locate object, Where am I, Take me to destination, Help for emergency, or Exit. You can also say Settings to adjust voice preferences.');
     }
   };
 
